@@ -1,4 +1,3 @@
-
 package com.chanspamloto.app
 
 import android.os.Bundle
@@ -6,8 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,134 +31,78 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ChansPamLotoApp() {
-    var page by remember { mutableStateOf("cover") }
+    var page by remember { mutableStateOf("home") }
 
     MaterialTheme {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(LightBg)
-                .padding(18.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (page != "cover") {
+            Text(
+                "CHANS PAM LOTO",
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Bold,
+                color = Purple
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            if (page == "home") {
+                Text("Byenveni nan sistèm jesyon bòlèt la")
+                Spacer(Modifier.height(30.dp))
+
+                MenuButton("🎟 Vann Tikè") {
+                    page = "ticket"
+                }
+                MenuButton("💰 Peman") {
+                    page = "payment"
+                }
+                MenuButton("↩ Ranbousman") {
+                    page = "refund"
+                }
+                MenuButton("🎯 Tiraj") {
+                    page = "draw"
+                }
+                MenuButton("📋 Istorik") {
+                    page = "history"
+                }
+                MenuButton("📊 Rapò") {
+                    page = "report"
+                }
+            } else {
                 Button(
-                    onClick = { page = "menu" },
+                    onClick = { page = "home" },
+                    modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Purple
                     )
                 ) {
-                    Text("← Retounen nan meni")
-                }
-            }
-
-            when (page) {
-                "cover" -> CoverPage {
-                    page = "menu"
+                    Text("← Retounen nan paj kouvèti")
                 }
 
-                "menu" -> MenuPage { selected ->
-                    page = selected
+                Spacer(Modifier.height(20.dp))
+
+                when (page) {
+                    "ticket" -> TicketPage()
+                    "payment" -> SimplePage("Peman")
+                    "refund" -> SimplePage("Ranbousman")
+                    "draw" -> SimplePage("Tiraj")
+                    "history" -> SimplePage("Istorik")
+                    "report" -> SimplePage("Rapò")
                 }
-
-                "sales" -> SalesPage()
-                "payment" -> SimplePage(
-                    "Peman",
-                    "Eskane tikè kliyan an pou verifye peman."
-                )
-
-                "refund" -> SimplePage(
-                    "Ranbousman",
-                    "Antre kòd tikè a pou kòmanse ranbousman."
-                )
-
-                "draws" -> SimplePage(
-                    "Tiraj",
-                    "Rezilta tiraj yo ap parèt nan seksyon sa a."
-                )
-
-                "history" -> SimplePage(
-                    "Istorik",
-                    "Lis tikè ak tranzaksyon yo ap parèt isit la."
-                )
-
-                "reports" -> SimplePage(
-                    "Rapò",
-                    "Rapò lavant ak peman yo ap parèt isit la."
-                )
             }
         }
     }
 }
 
 @Composable
-fun CoverPage(onEnter: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            "CHANS PAM LOTO",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            color = Purple
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        Text(
-            "Sistèm jesyon bòlèt la",
-            fontSize = 18.sp,
-            color = Color.DarkGray
-        )
-
-        Spacer(Modifier.height(45.dp))
-
-        Button(
-            onClick = onEnter,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Purple
-            ),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Text("ANTRE NAN APLIKASYON AN", fontSize = 17.sp)
-        }
-    }
-}
-
-@Composable
-fun MenuPage(onSelect: (String) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            "CHANS PAM LOTO",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Purple
-        )
-
-        Text("Byenveni nan sistèm jesyon bòlèt la")
-
-        Spacer(Modifier.height(25.dp))
-
-        MenuButton("🎟 Vann Tikè") { onSelect("sales") }
-        MenuButton("💰 Peman") { onSelect("payment") }
-        MenuButton("↩ Ranbousman") { onSelect("refund") }
-        MenuButton("🎯 Tiraj") { onSelect("draws") }
-        MenuButton("📋 Istorik") { onSelect("history") }
-        MenuButton("📊 Rapò") { onSelect("reports") }
-    }
-}
-
-@Composable
-fun MenuButton(title: String, onClick: () -> Unit) {
+fun MenuButton(title: String, action: () -> Unit) {
     Button(
-        onClick = onClick,
+        onClick = action,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
@@ -174,76 +117,87 @@ fun MenuButton(title: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun SalesPage() {
+fun TicketPage() {
     var draw by remember { mutableStateOf("NY Midi") }
     var game by remember { mutableStateOf("Loto 2 Chif") }
     var number by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
-    var tickets by remember { mutableStateOf(listOf<String>()) }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             "VANN TIKÈ",
-            fontSize = 25.sp,
+            fontSize = 23.sp,
             fontWeight = FontWeight.Bold,
             color = Purple
         )
 
+        Spacer(Modifier.height(20.dp))
+
+        Text("Chwazi tiraj la")
+
+        listOf("NY Midi", "NY Aswè", "Florida", "Georgia").forEach {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                RadioButton(
+                    selected = draw == it,
+                    onClick = { draw = it }
+                )
+                Text(it)
+            }
+        }
+
         Spacer(Modifier.height(12.dp))
 
-        Text("Tiraj")
-        OutlinedTextField(
-            value = draw,
-            onValueChange = { draw = it },
-            label = { Text("Non tiraj la") },
-            modifier = Modifier.fillMaxWidth()
-        )
+        Text("Chwazi kalite jwèt la")
 
-        Spacer(Modifier.height(8.dp))
+        listOf(
+            "Loto 2 Chif",
+            "Loto 3 Chif",
+            "Loto 4 Chif",
+            "Loto 5 Chif"
+        ).forEach {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                RadioButton(
+                    selected = game == it,
+                    onClick = { game = it }
+                )
+                Text(it)
+            }
+        }
 
-        Text("Kalite jwèt")
-        OutlinedTextField(
-            value = game,
-            onValueChange = { game = it },
-            label = { Text("Kalite jwèt") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
         OutlinedTextField(
             value = number,
             onValueChange = { number = it },
-            label = { Text("Nimewo pou jwe") },
+            label = { Text("Antre nimewo a") },
             modifier = Modifier.fillMaxWidth()
         )
-
-        Spacer(Modifier.height(8.dp))
 
         OutlinedTextField(
             value = amount,
             onValueChange = { amount = it },
-            label = { Text("Montan HTG") },
+            label = { Text("Montan an HTG") },
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
 
         Button(
             onClick = {
-                if (number.isNotBlank() &&
-                    amount.toDoubleOrNull() != null &&
-                    amount.toDouble() > 0
-                ) {
-                    tickets = tickets + "$draw | $game | $number | $amount HTG"
-                    number = ""
-                    amount = ""
-                    message = "Nimewo ajoute nan lis la."
+                message = if (number.isBlank() || amount.isBlank()) {
+                    "Tanpri antre nimewo ak montan an."
                 } else {
-                    message = "Tanpri verifye nimewo ak montan an."
+                    "Nimewo $number ajoute pou $draw."
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -251,49 +205,25 @@ fun SalesPage() {
                 containerColor = Purple
             )
         ) {
-            Text("AJOUTE NAN TIKÈ")
+            Text("Ajoute nimewo")
         }
-
-        Text(message, color = Purple)
 
         Spacer(Modifier.height(12.dp))
 
-        Text(
-            "Nimewo ki ajoute yo: ${tickets.size}",
-            fontWeight = FontWeight.Bold
-        )
-
-        LazyColumn {
-            items(tickets) { ticket ->
-                Text(
-                    ticket,
-                    modifier = Modifier.padding(vertical = 5.dp)
-                )
-                HorizontalDivider()
-            }
-        }
+        Text(message, color = Purple)
     }
 }
 
 @Composable
-fun SimplePage(title: String, description: String) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            title.uppercase(),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Purple
-        )
+fun SimplePage(title: String) {
+    Text(
+        title,
+        fontSize = 23.sp,
+        fontWeight = FontWeight.Bold,
+        color = Purple
+    )
 
-        Spacer(Modifier.height(20.dp))
+    Spacer(Modifier.height(15.dp))
 
-        Text(
-            description,
-            fontSize = 17.sp
-        )
-    }
+    Text("Paj $title la ap devlope.")
 }
